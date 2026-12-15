@@ -36,6 +36,20 @@ class TestCliSmoke(unittest.TestCase):
         r = _run()
         self.assertEqual(r.returncode, 2)  # argparse: required subcommand
 
+    def test_search_rejects_nonpositive_limit_without_looking_up_icons(self):
+        for limit in ("0", "-1"):
+            with self.subTest(limit=limit):
+                r = _run("search", "--set", "lucide", "--query", "house", "--limit", limit)
+                self.assertEqual(r.returncode, 2)
+                self.assertIn("--limit must be at least 1", r.stderr)
+
+    def test_suggest_rejects_existing_regular_file(self):
+        with tempfile.NamedTemporaryFile() as f:
+            r = _run("suggest", "--dir", f.name)
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("不是有效目录", r.stderr)
+        self.assertNotIn("未检测到已装图标库", r.stdout)
+
     def test_sets_lists_registry(self):
         r = _run("sets")
         self.assertEqual(r.returncode, 0, r.stderr)

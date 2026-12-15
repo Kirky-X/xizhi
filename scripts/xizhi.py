@@ -1682,8 +1682,8 @@ def scan_project(root: Path) -> list[tuple[str, int, str]]:
 
 def cmd_suggest(args) -> int:
     root = Path(args.dir).resolve() if getattr(args, "dir", None) else Path.cwd()
-    if not root.exists():
-        raise SystemExit(f"[error] 目录不存在: {root}")
+    if not root.is_dir():
+        raise SystemExit(f"[error] 项目根路径不是有效目录: {root}")
     findings = scan_project(root)
     if findings:
         print(f"[suggest] 项目实况（{root}）——检测到已装图标库，选型优先对齐现有依赖:")
@@ -1761,6 +1761,8 @@ def main():
     sug.set_defaults(fn=cmd_suggest)
 
     args = p.parse_args()
+    if args.cmd == "search" and args.limit < 1:
+        q.error("--limit must be at least 1")
     sys.exit(args.fn(args))
 
 
